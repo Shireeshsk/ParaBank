@@ -1,0 +1,30 @@
+{
+  "name": "parabank-qa-automation",
+  "version": "1.0.0",
+  "description": "Playwright QA Automation Assessment Suite for ParaBank using Page Object Model",
+  "main": "index.js",
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:ui": "playwright test --ui",
+    "test:registration": "playwright test tests/registration-login.spec.js",
+    "test:accounts": "playwright test tests/account-creation.spec.js",
+    "test:transfers": "playwright test tests/fund-transfers.spec.js",
+    "test:billpay": "playwright test tests/bill-payment.spec.js",
+    "test:overview": "playwright test tests/account-overview-history.spec.js",
+    "report": "playwright show-report"
+  },
+  "keywords": [
+    "playwright",
+    "qa-automation",
+    "parabank",
+    "page-object-model"
+  ],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^26.6.11"
+  }
+}
