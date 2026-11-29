@@ -70,6 +70,3 @@ npm run report
 
 The module scripts run their corresponding spec files. Tests run sequentially because the public demo may rate-limit parallel requests. The HTML and JSON reports are generated under `playwright-report/` and `test-results/`; these directories are git-ignored.
 
-## Bill-payment verification
-
-The 2026-11-29 bill-payment verification confirmed that a successful payment deducts the account balance and adds an account-activity entry. The full 39-case execution snapshot is documented in [Execution Report](docs/EXECUTION_REPORT.md).
