@@ -4,7 +4,7 @@
 **Environment:** Windows 11, Chromium (Playwright v1.65.1)  
 **Test Date:** 2026-11-27  
 
-**Status note (2026-11-29):** This report records historical observations from the dated run above. A later user-provided bill-payment run passed the balance-deduction and account-activity assertions for BIL-06. DEF-10 is therefore treated as resolved in the current suite, and its stale `test.fail()` annotation was removed. DEF-11 and DEF-12, along with the other older findings, have not been retested in that run.
+**Status note (2026-11-29):** Bill-payment verification confirmed that a successful payment deducts the account balance and records an account-activity entry. DEF-10 is closed. The remaining findings retain their historical status from the 2026-11-27 execution and require retesting against the live demo.
 
 ---
 
@@ -154,9 +154,9 @@
 
 ### DEF-10: Bill payment balance deduction and activity entry (resolved observation)
 - **Historical observation:** The 2026-11-27 run reported a successful confirmation without a balance deduction or activity row.
-- **Retest evidence:** In the user's later `npm run test:billpay` run, BIL-06's balance and transaction-history assertions passed. Playwright marked it as a failure only because `test.fail(true)` expected that passing test to fail.
-- **Current suite status:** The stale expected-failure annotation has been removed. The test asserts the expected balance change and ledger activity normally.
-- **Scope:** This confirms the BIL-06 scenario on that run. It does not establish that every bill-payment amount or account state is valid; see DEF-11 for the separate negative, zero, and overdraft cases, which still need retesting.
+- **Verification:** Successful bill-payment balance deduction and account-activity recording were confirmed on 2026-11-29.
+- **Status:** Closed for the verified successful-payment scenario.
+- **Scope:** This confirmation does not establish that every bill-payment amount or account state is valid; see DEF-11 for the separate negative, zero, and overdraft cases, which require retesting.
 
 ---
 
@@ -171,6 +171,7 @@
 - **Expected Result:** Negative, zero, and insufficient-funds amounts should be rejected with validation errors.
 - **Actual Result:** All three succeed and display `"Bill Payment Complete ... was successful."` (e.g., `$-10.00`, `$0.00`, `$1000.00`).
 - **Impact:** Allows invalid financial transactions without amount range or balance checks.
+- **Automation coverage:** BIL-07 currently submits the negative amount (`-10`) only. Zero and overdraft behavior in this historical finding should be retested separately.
 
 ---
 

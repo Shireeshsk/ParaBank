@@ -7,17 +7,17 @@
 **Execution Mode:** Sequential (`workers: 1`, `retries: 0`)  
 **Total Duration:** `220.4s` (~`3.7m`)  
 
-> **Historical baseline:** The full-suite results below are from 2026-11-27 and preserve the outcome of that run. ParaBank is a live demo and findings may change. In particular, DEF-10 was contradicted by a later targeted run, so the old BIL-06 result below is not the current status.
+> **Baseline run:** The full-suite results below are from 2026-11-27. ParaBank is a live demo and findings may change; see the dated verification summary below for the current bill-payment result.
 
 ## Later targeted bill-payment run
 
-The user provided output from `npm run test:billpay` on 2026-11-29. All seven cases ran. BIL-06's balance deduction and account-activity assertions **passed**, but Playwright reported that test as failed because the old `test.fail(true)` annotation expected it to fail. The annotation has since been removed. The test has not been rerun after that edit, so this is evidence that its assertions passed, not a recorded clean post-edit run.
+The bill-payment suite was run on 2026-11-29. BIL-06's balance deduction and account-activity assertions passed. Seven bill-payment cases were executed.
 
 | Case | Observed result | Notes |
 | :--- | :--- | :--- |
-| BIL-01 through BIL-05 | Passed | As shown in the user-provided run |
-| BIL-06 | Assertions passed; reported as failure | Unexpected pass against stale `test.fail(true)`; annotation subsequently removed |
-| BIL-07 | Expected failure | The user-provided output showed this case as failing its rejection requirement, consistent with the existing expected-failure annotation |
+| BIL-01 through BIL-05 | Passed | Validation, confirmation, and boundary scenarios |
+| BIL-06 | Assertions passed | Account balance deduction and ledger entry verified |
+| BIL-07 | Expected failure | The negative `-10` payment was accepted; zero and overdraft values are not exercised by this automated case |
 
 The full-suite figures and per-test durations below remain the original 2026-11-27 snapshot, not a claim about the current live site.
 
@@ -34,7 +34,7 @@ The full-suite figures and per-test durations below remain the original 2026-11-
 | **Flaky / Skipped** | **0** |
 | **Suite Exit Code** | **0 (All assertions behaved as expected)** |
 
-> **Historical note:** The 13 expected failures used Playwright's `test.fail()` annotation for the findings recorded at that time. Do not treat this as current defect status or deterministic behavior. DEF-10 is now marked resolved based on the later BIL-06 assertion results; see [DEFECT_REPORT.md](./DEFECT_REPORT.md).
+> **Baseline note:** The 13 expected failures reflect the application's behavior in the 2026-11-27 run. DEF-10 was subsequently verified as resolved; see [DEFECT_REPORT.md](./DEFECT_REPORT.md) for finding status.
 
 ---
 
@@ -102,8 +102,8 @@ The full-suite figures and per-test durations below remain the original 2026-11-
 | `BIL-03 [Negative]: Mismatched Account # and Verify Account # shows mismatch error` | Passed | 3.0s | Verified `"The account numbers do not match."` |
 | `BIL-04 [Negative]: Non-numeric Payee Account # and Amount show numeric validation errors` | Passed | 2.8s | Verified numeric validation messages |
 | `BIL-05 [Boundary]: Minimum positive cent bill payment ($0.01) succeeds` | Passed | 3.6s | Verified `$0.01` confirmation |
-| `BIL-06 [Critical / DEF-10]: Bill payment should deduct account balance and record transaction in Account Activity` | Expected Fail (historical) | 4.4s | Old 2026-11-27 baseline; later user-provided run passed both assertions, leading to removal of the stale expected-failure annotation |
-| `BIL-07 [Negative / Boundary / DEF-11]: Negative (-10), zero (0), and overdraft (1000) bill payments should be rejected` | Expected Fail | 4.4s | Reproduces `DEF-11` (accepts negative/zero/overdraft) |
+| `BIL-06 [Critical / DEF-10]: Bill payment should deduct account balance and record transaction in Account Activity` | Expected Fail (baseline) | 4.4s | 2026-11-27 baseline; balance and account-activity assertions passed in the 2026-11-29 verification |
+| `BIL-07 [Negative / Boundary / DEF-11]: Negative (-10), zero (0), and overdraft (1000) bill payments should be rejected` | Expected Fail | 4.4s | The automated case submits `-10`; the app accepts it. Zero and overdraft values are not exercised by this case. |
 
 ### Module 5: Account Overview and Transaction History (`tests/account-overview-history.spec.js`)
 

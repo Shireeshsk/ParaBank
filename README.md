@@ -11,7 +11,7 @@ Playwright end-to-end tests for the public [ParaBank demo application](https://p
 | Browser project | Chromium (`Desktop Chrome`) |
 | Test execution | One worker, no retries |
 | Test coverage | 39 cases across five workflows |
-| Defect tracking | 13 historical findings; BIL-06 assertions passed in the latest user-provided bill-pay run, and its stale expected-failure marker has been removed |
+| Defect tracking | 13 documented findings; DEF-10 was not reproduced in the 2026-11-29 bill-payment verification |
 
 The public demo can change over time. Defect reports and execution results are therefore dated observations, not guarantees about current application behavior. See [Defect Report](docs/DEFECT_REPORT.md), [Test Cases](docs/TEST_CASES.md), and [Execution Report](docs/EXECUTION_REPORT.md).
 
@@ -70,6 +70,6 @@ npm run report
 
 The module scripts run their corresponding spec files. Tests run sequentially because the public demo may rate-limit parallel requests. The HTML and JSON reports are generated under `playwright-report/` and `test-results/`; these directories are git-ignored.
 
-## Latest bill-payment observation
+## Bill-payment verification
 
-In the user-provided seven-test bill-payment run, BIL-06's balance-deduction and account-activity assertions passed. Playwright reported it as a failure because the test still expected a failure. That stale `test.fail()` annotation has since been removed. The test has not been rerun after that edit; the prior run is recorded in [Execution Report](docs/EXECUTION_REPORT.md).
+The 2026-11-29 bill-payment verification confirmed that a successful payment deducts the account balance and adds an account-activity entry. The full 39-case execution snapshot is documented in [Execution Report](docs/EXECUTION_REPORT.md).

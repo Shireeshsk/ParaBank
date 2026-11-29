@@ -126,7 +126,7 @@ test.describe('Module 4: Bill Payments', () => {
     expect(txs.length).toBeGreaterThan(0);
   });
 
-  test('BIL-07 [Negative / Boundary / DEF-11]: Negative (-10), zero (0), and overdraft (1000) bill payments should be rejected', async ({ page }) => {
+  test('BIL-07 [Negative / DEF-11]: Negative bill-payment amount (-10) should be rejected', async ({ page }) => {
     const { primaryAccount } = await registerUserWithPrimaryAccount(page);
     const billPayPage = new BillPayPage(page);
 
