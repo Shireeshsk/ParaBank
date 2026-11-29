@@ -4,6 +4,8 @@
 **Environment:** Windows 11, Chromium (Playwright v1.65.1)  
 **Test Date:** 2026-11-27  
 
+**Status note (2026-11-29):** This report records historical observations from the dated run above. A later user-provided bill-payment run passed the balance-deduction and account-activity assertions for BIL-06. DEF-10 is therefore treated as resolved in the current suite, and its stale `test.fail()` annotation was removed. DEF-11 and DEF-12, along with the other older findings, have not been retested in that run.
+
 ---
 
 ## Summary of Discovered Defects
@@ -19,7 +21,7 @@
 | **DEF-07** | Critical | Critical | Fund Transfers | Overdraft / insufficient funds not blocked during fund transfer |
 | **DEF-08** | Medium | Medium | Fund Transfers | Zero-dollar (`$0.00`) and same-account transfers are accepted without validation |
 | **DEF-09** | Low | Medium | Fund Transfers | Empty or non-numeric transfer amount displays generic internal error instead of inline validation |
-| **DEF-10** | Critical | Critical | Bill Payments | Bill Payment confirmation does not deduct account balance or record transaction in Account Activity |
+| **DEF-10** | Resolved | - | Bill Payments | Previously reported missing bill-payment balance deduction and activity entry |
 | **DEF-11** | Critical | High | Bill Payments | Bill Pay accepts negative (`-$10.00`), zero (`$0.00`), and overdraft (`$1000.00`) amounts |
 | **DEF-12** | Medium | Medium | Account Overview & History | Find Transactions by Amount renders malformed `NaN-NaN-NaN` / `undefined` row when Bill Pay / unmatched state is queried |
 | **DEF-13** | High | High | Fund Transfers / Overview | Transferring a 3-decimal amount (`12.345`) breaks Accounts Overview (`overview.htm`) with an unhandled internal error |
@@ -150,18 +152,11 @@
 
 ---
 
-### DEF-10: Bill Payment confirmation does not deduct account balance or record transaction in Account Activity
-- **Severity:** Critical | **Priority:** Critical  
-- **Module:** Bill Payments (`billpay.htm`) & Account Overview / Activity
-- **Preconditions:** User is logged in with an account having `$515.50` balance.
-- **Steps to Reproduce:**
-  1. Navigate to `billpay.htm`.
-  2. Fill in all required Payee fields, matching account numbers (`55555`), and Amount (`50`).
-  3. Click **Send Payment**.
-  4. Observe confirmation message, then navigate to `overview.htm` and `activity.htm?id=<accountId>`.
-- **Expected Result:** Source account balance should decrease by `$50.00` (to `$465.50`), and a `Bill Payment` debit transaction should appear in `activity.htm`.
-- **Actual Result:** Although `"Bill Payment Complete - Bill Payment to Gas Co in the amount of $50.00 from account <id> was successful."` is displayed, the account balance in `overview.htm` remains unchanged at `$515.50`, and no Bill Payment transaction appears in `activity.htm`.
-- **Impact:** Critical data integrity mismatch between payment confirmation UI and account ledger/balances.
+### DEF-10: Bill payment balance deduction and activity entry (resolved observation)
+- **Historical observation:** The 2026-11-27 run reported a successful confirmation without a balance deduction or activity row.
+- **Retest evidence:** In the user's later `npm run test:billpay` run, BIL-06's balance and transaction-history assertions passed. Playwright marked it as a failure only because `test.fail(true)` expected that passing test to fail.
+- **Current suite status:** The stale expected-failure annotation has been removed. The test asserts the expected balance change and ledger activity normally.
+- **Scope:** This confirms the BIL-06 scenario on that run. It does not establish that every bill-payment amount or account state is valid; see DEF-11 for the separate negative, zero, and overdraft cases, which still need retesting.
 
 ---
 

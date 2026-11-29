@@ -1,124 +1,75 @@
-﻿# ParaBank QA Automation Suite
+# ParaBank QA Automation Suite
 
-End-to-end UI automation and QA documentation for the [ParaBank demo banking application](https://parabank.parasoft.com/parabank/index.htm). The suite is built with **JavaScript** and **Playwright Test**, and uses the **Page Object Model (POM)** to keep test scenarios separate from page interactions.
+Playwright end-to-end tests for the public [ParaBank demo application](https://parabank.parasoft.com/parabank/index.htm). The suite uses JavaScript and the Page Object Model to cover registration, accounts, transfers, bill payments, and transaction history.
 
-It covers five banking workflows with positive, negative, boundary, edge, and security scenarios. It also documents defects observed in the public demo application and includes a recorded execution summary.
-
-## Project at a glance
+## Project overview
 
 | Area | Details |
 | --- | --- |
-| Application under test | [ParaBank demo](https://parabank.parasoft.com/parabank/index.htm) |
-| Automation | Playwright Test + JavaScript |
-| Design pattern | Page Object Model |
-| Browser configured | Chromium (`Desktop Chrome`) |
-| Test execution | Sequential, one worker, no retries |
-| Coverage | 5 modules, 39 automated test cases |
-| QA documentation | Test case matrix, 13-defect report, execution report |
+| Framework | Playwright Test |
+| Language | JavaScript |
+| Browser project | Chromium (`Desktop Chrome`) |
+| Test execution | One worker, no retries |
+| Test coverage | 39 cases across five workflows |
+| Defect tracking | 13 historical findings; BIL-06 assertions passed in the latest user-provided bill-pay run, and its stale expected-failure marker has been removed |
 
-## Covered modules
+The public demo can change over time. Defect reports and execution results are therefore dated observations, not guarantees about current application behavior. See [Defect Report](docs/DEFECT_REPORT.md), [Test Cases](docs/TEST_CASES.md), and [Execution Report](docs/EXECUTION_REPORT.md).
 
-1. **User Registration and Login** - `tests/registration-login.spec.js`
-2. **Bank Account Creation** - `tests/account-creation.spec.js`
-3. **Fund Transfers** - `tests/fund-transfers.spec.js`
-4. **Bill Payments** - `tests/bill-payment.spec.js`
-5. **Account Overview and Transaction History** - `tests/account-overview-history.spec.js`
+## Test modules
 
-The scenarios include successful workflows, required-field and invalid-input validation, username and payment boundaries, balance and transaction integrity, session handling, and customer lookup security behavior. The complete scenario matrix is in [docs/TEST_CASES.md](./docs/TEST_CASES.md).
+1. Registration and login — `tests/registration-login.spec.js`
+2. Account creation — `tests/account-creation.spec.js`
+3. Fund transfers — `tests/fund-transfers.spec.js`
+4. Bill payments — `tests/bill-payment.spec.js`
+5. Account overview and transaction history — `tests/account-overview-history.spec.js`
 
-## Recorded execution snapshot
+Positive, negative, boundary, security, balance, and ledger scenarios are listed in the [test case matrix](docs/TEST_CASES.md).
 
-The checked-in execution report records a Chromium run against the public ParaBank demo:
-
-| Result | Count |
-| --- | ---: |
-| Total tests | 39 |
-| Passed; requirement verified | 26 |
-| Expected failures tied to documented defects | 13 |
-| Unexpected failures | 0 |
-| Flaky or skipped | 0 |
-| Recorded duration | 220.4 seconds (~3.7 minutes) |
-
-The 13 expected failures correspond to defects `DEF-01` through `DEF-13`. They use Playwright's `test.fail()` annotation to express the expected business behavior while documenting where the live application violates it. Review the [defect report](./docs/DEFECT_REPORT.md) for severity, reproduction steps, expected and actual results, and impact. These results describe the recorded run; because ParaBank is a live public demo, a later run may differ.
-
-## Project structure
+## Repository layout
 
 ```text
-parabank-qa-automation/
-|-- Pages/                              # Page Object Model classes
-|   |-- BasePage.js                     # Shared navigation and layout locators
-|   |-- RegisterPage.js                 # Registration page and validation helpers
-|   |-- LoginPage.js                    # Login and customer lookup (Forgot Login Info)
-|   |-- OpenAccountPage.js              # Checking and savings account creation
-|   |-- AccountsOverviewPage.js         # Balances, total invariant, account drill-down
-|   |-- TransferFundsPage.js            # Inter-account fund transfers
-|   |-- BillPayPage.js                  # Payee form, validation, bill payments
-|   `-- AccountActivityPage.js          # Activity ledger, filters, transaction details, search
-|-- tests/                              # 39 Playwright test cases across five specs
-|   |-- registration-login.spec.js
-|   |-- account-creation.spec.js
-|   |-- fund-transfers.spec.js
-|   |-- bill-payment.spec.js
-|   `-- account-overview-history.spec.js
-|-- utils/
-|   `-- testData.js                     # Unique user/payee factories and setup helpers
-|-- docs/
-|   |-- TEST_CASES.md                   # Positive, negative, boundary, and edge cases
-|   |-- DEFECT_REPORT.md                # 13 defects with steps and impact analysis
-|   `-- EXECUTION_REPORT.md             # Recorded Playwright execution results
-|-- playwright.config.js                # Browser, timeout, workers, and reporters
-|-- package.json                        # Dependencies and npm scripts
-|-- package-lock.json                   # Locked dependency versions
-`-- README.md
+Pages/                  Page objects and UI interactions
+tests/                  Playwright specs
+utils/testData.js        User, payee, and account setup helpers
+docs/TEST_CASES.md       Scenario matrix
+docs/DEFECT_REPORT.md    Reported ParaBank behaviors and current status
+docs/EXECUTION_REPORT.md Dated execution records
+playwright.config.js     Browser, timeout, worker, and reporter settings
 ```
 
-## Prerequisites
+## Requirements
 
-- **Node.js** v18 or later (the project has been tested with Node.js v22)
-- **npm** v9 or later
-- Internet access to `https://parabank.parasoft.com/parabank/index.htm`
+- Node.js 20 or later (required by the locked Playwright version)
+- npm
+- Network access to the ParaBank demo
 
-## Setup
+## Install
 
 ```bash
-# Install project dependencies
 npm install
-
-# Install the Chromium browser used by the configured project
 npx playwright install chromium
 ```
 
-## Running the tests
+## Run tests
 
 ```bash
-# Run the complete suite in headless Chromium
 npm test
-
-# Run with a visible browser
 npm run test:headed
-
-# Open Playwright's interactive test UI
 npm run test:ui
 
-# Run one module
+# Run an individual module
 npm run test:registration
 npm run test:accounts
 npm run test:transfers
 npm run test:billpay
 npm run test:overview
 
-# Open the generated HTML report
+# Open the latest HTML report
 npm run report
 ```
 
-The module scripts map to the corresponding spec files listed above. Playwright is configured with `workers: 1` and `fullyParallel: false` because the public demo may rate-limit frequent parallel requests with Cloudflare HTTP 429 / Error 1015 responses.
+The module scripts run their corresponding spec files. Tests run sequentially because the public demo may rate-limit parallel requests. The HTML and JSON reports are generated under `playwright-report/` and `test-results/`; these directories are git-ignored.
 
-## Reports and artifacts
+## Latest bill-payment observation
 
-- **Test case matrix:** [docs/TEST_CASES.md](./docs/TEST_CASES.md)
-- **Defect report:** [docs/DEFECT_REPORT.md](./docs/DEFECT_REPORT.md)
-- **Recorded execution report:** [docs/EXECUTION_REPORT.md](./docs/EXECUTION_REPORT.md)
-- **Playwright HTML report:** `playwright-report/index.html` (generated after running tests; open with `npm run report`)
-- **Playwright JSON report:** `test-results/results.json` (generated after running tests)
-
-The generated `playwright-report/` and `test-results/` directories are ignored by Git; the execution summary committed under `docs/` provides a reviewable snapshot.
+In the user-provided seven-test bill-payment run, BIL-06's balance-deduction and account-activity assertions passed. Playwright reported it as a failure because the test still expected a failure. That stale `test.fail()` annotation has since been removed. The test has not been rerun after that edit; the prior run is recorded in [Execution Report](docs/EXECUTION_REPORT.md).

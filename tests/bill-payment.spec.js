@@ -100,7 +100,7 @@ test.describe('Module 4: Bill Payments', () => {
     await expect(billPayPage.amountResult).toHaveText('$0.01');
   });
 
-  test('BIL-06 [Critical / DEF-10]: Bill payment should deduct account balance and record transaction in Account Activity', async ({ page }) => {
+  test('BIL-06 [Positive / Integrity]: Bill payment deducts account balance and records transaction in Account Activity', async ({ page }) => {
     const { primaryAccount } = await registerUserWithPrimaryAccount(page);
     const billPayPage = new BillPayPage(page);
     const overviewPage = new AccountsOverviewPage(page);
@@ -119,7 +119,6 @@ test.describe('Module 4: Bill Payments', () => {
     await overviewPage.goto();
     const balanceAfter = await overviewPage.getAccountBalance(primaryAccount.accountId);
 
-    test.fail(true, 'DEF-10: Bill Pay confirmation succeeds without deducting balance or creating an Activity record');
     expect(balanceAfter).toBeCloseTo(primaryAccount.balance - 50.0, 2);
 
     await activityPage.gotoActivity(primaryAccount.accountId);
