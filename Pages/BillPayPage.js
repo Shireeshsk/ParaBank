@@ -80,7 +80,13 @@ export class BillPayPage extends BasePage {
 
   async submitEmpty() {
     await this.sendPaymentButton.click();
-    await this.page.waitForTimeout(300);
+    await this.page.waitForFunction(
+      () =>
+        Array.from(document.querySelectorAll('#billpayForm span.error')).some(
+          (el) => getComputedStyle(el).display !== 'none'
+        ),
+      { timeout: 15000 }
+    );
   }
 
   async getVisibleValidationErrors() {

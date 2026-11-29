@@ -47,8 +47,14 @@ export class AccountActivityPage extends BasePage {
       },
       { timeout: 15000 }
     );
-    // Allow transaction rows AJAX call to finish populating
-    await this.page.waitForTimeout(500);
+    await this.page.waitForFunction(
+      () => {
+        const rows = document.querySelectorAll('#transactionTable tbody tr');
+        const noTransactions = document.querySelector('#noTransactions');
+        return rows.length > 0 || (noTransactions && getComputedStyle(noTransactions).display !== 'none');
+      },
+      { timeout: 15000 }
+    );
   }
 
   async getAccountDetails() {
@@ -64,8 +70,21 @@ export class AccountActivityPage extends BasePage {
   async filterTransactions(month, type) {
     await this.monthSelect.selectOption(month);
     await this.transactionTypeSelect.selectOption(type);
+    const previousRows = await this.transactionRows.allTextContents();
+    const previousEmptyState = await this.noTransactionsMessage.isVisible();
     await this.goButton.click();
-    await this.page.waitForTimeout(800);
+    await this.page.waitForFunction(
+      ({ previousRows, previousEmptyState }) => {
+        const rows = Array.from(document.querySelectorAll('#transactionTable tbody tr')).map((row) =>
+          row.textContent.trim()
+        );
+        const noTransactions = document.querySelector('#noTransactions');
+        const emptyState = Boolean(noTransactions && getComputedStyle(noTransactions).display !== 'none');
+        return JSON.stringify(rows) !== JSON.stringify(previousRows) || emptyState !== previousEmptyState;
+      },
+      { previousRows, previousEmptyState },
+      { timeout: 15000 }
+    );
   }
 
   async getTransactions() {
